@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
+<title>ບັນຊີລ້ານຊ້າງ - ລາຍຮັບລາຍຈ່າຍ</title>
+<meta name="description" content="ແອັບບັນທຶກລາຍຮັບ-ລາຍຈ່າຍ ພ້ອມສະຫຼຸບລາຍອາທິດ ລາຍເດືອນ ລາຍປີ" />
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#4C1D95" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="ບັນຊີລ້ານຊ້າງ" />
+<link rel="icon" href="icon-192.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700;800&family=Noto+Sans+Lao+Looped:wght@400;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+
+<style>
+  :root{
+    --purple-950:#2A1454;
+    --purple-900:#3B1D6E;
+    --purple-800:#4C1D95;
+    --purple-700:#6D28D9;
+    --purple-500:#8B5CF6;
+    --purple-200:#DDD1FA;
+    --gold-600:#C98A00;
+    --gold-500:#F5B400;
+    --gold-300:#FBD26B;
+    --gold-100:#FDF0CE;
+    --paper:#F8F4FD;
+    --paper-line:#E7DBF8;
+    --ink:#241536;
+    --ink-soft:#6B5B8A;
+    --card:#FFFFFF;
+    --expense:#D6336C;
+    --expense-soft:#FBE0EB;
+    --income:#0E9F6E;
+    --income-soft:#DBF7EC;
+    --radius-lg:22px;
+    --radius-md:15px;
+    --radius-sm:10px;
+    --shadow-card: 0 1px 2px rgba(76,29,149,.06), 0 10px 26px -14px rgba(76,29,149,.28);
+    --font-ui: 'Noto Sans Lao', 'Noto Sans Lao Looped', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Noto Sans Lao', monospace;
+  }
+  [data-theme="dark"]{
+    --paper:#180F2B;
+    --paper-line:#2E1F4E;
+    --ink:#F0E9FB;
+    --ink-soft:#B2A0D6;
+    --card:#221540;
+    --expense-soft:#3E2033;
+    --income-soft:#123A2E;
+    --gold-100:#2E260F;
+  }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:var(--font-ui);
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    overscroll-behavior-y:none;
+  }
+  button, input, select, textarea{font-family:inherit; color:inherit;}
+  .mono{font-family:var(--font-mono); font-variant-numeric:tabular-nums;}
+  #app{max-width:520px; margin:0 auto; min-height:100vh; position:relative; padding-bottom:88px;}
+
+  /* ---------- Lao textile diamond strip (signature motif) ---------- */
+  .textile-strip{
+    height:11px;
+    background-image:
+      linear-gradient(135deg, var(--gold-500) 25%, transparent 25%),
+      linear-gradient(225deg, var(--gold-500) 25%, transparent 25%),
+      linear-gradient(45deg, var(--gold-500) 25%, transparent 25%),
+      linear-gradient(315deg, var(--gold-500) 25%, transparent 25%);
+    background-position: 11px 0, 11px 0, 0 0, 0 0;
+    background-size: 22px 22px;
+    background-repeat: repeat-x;
+    background-color: var(--purple-900);
+  }
+
+  /* ---------- App bar ---------- */
+  .appbar{
+    position:sticky; top:0; z-index:20;
+    background:linear-gradient(180deg, var(--purple-800), var(--purple-900));
+    color:#F3ECFF;
+    padding:14px 18px 0;
+  }
+  .appbar-row{display:flex; align-items:center; justify-content:space-between;}
+  .appbar h1{font-size:17px; margin:0; font-weight:700; letter-spacing:.2px; display:flex; align-items:center; gap:8px;}
+  .mascot{display:inline-block; animation:sway 2.6s ease-in-out infinite;}
+  @keyframes sway{ 0%,100%{ transform:rotate(-6deg);} 50%{ transform:rotate(6deg);} }
+  .appbar .date-today{font-size:11.5px; color:var(--gold-300); margin-top:2px;}
+  .icon-btn{
+    width:36px; height:36px; border-radius:50%; border:1px solid rgba(243,236,255,.25);
+    background:rgba(255,255,255,.08); color:#F3ECFF; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:16px;
+  }
+  .icon-btn:active{background:rgba(255,255,255,.18); transform:scale(.94);}
+  .streak-badge{
+    display:inline-flex; align-items:center; gap:4px; background:rgba(245,180,0,.16); border:1px solid rgba(245,180,0,.4);
+    color:var(--gold-300); font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; margin-top:6px;
+  }
+
+  /* ---------- Balance card ---------- */
+  .balance-card{
+    margin:14px 16px 0;
+    background:linear-gradient(155deg, var(--purple-700), var(--purple-950) 85%);
+    color:#F3ECFF; border-radius:var(--radius-lg);
+    padding:18px 20px 16px;
+    position:relative; overflow:hidden;
+    box-shadow: var(--shadow-card);
+    border:1px solid rgba(245,180,0,.35);
+  }
+  .balance-card::after{
+    content:"🐘"; position:absolute; right:6px; bottom:-14px; font-size:76px; opacity:.14; transform:scaleX(-1);
+  }
+  .balance-label{font-size:11.5px; color:var(--gold-300); letter-spacing:.3px; font-weight:600;}
+  .balance-amount{font-family:var(--font-mono); font-size:29px; font-weight:700; margin:2px 0 12px; font-variant-numeric:tabular-nums; position:relative; transition:transform .15s;}
+  .balance-amount.bump{animation:bump .35s ease;}
+  @keyframes bump{ 0%{transform:scale(1);} 40%{transform:scale(1.06);} 100%{transform:scale(1);} }
+  .balance-stats{display:flex; gap:10px; position:relative;}
+  .bs-stat{flex:1; background:rgba(255,255,255,.07); border-radius:var(--radius-sm); padding:8px 10px; border:1px solid rgba(255,255,255,.1);}
+  .bs-stat .lbl{font-size:10.5px; color:#D6C3FA; display:flex; align-items:center; gap:4px;}
+  .bs-stat .val{font-family:var(--font-mono); font-size:15px; font-weight:700; margin-top:2px;}
+  .bs-stat.in .val{color:#7CF0C2;}
+  .bs-stat.out .val{color:#FFAECB;}
+
+  .chips-row{display:flex; gap:8px; padding:12px 16px 4px; overflow-x:auto; scrollbar-width:none;}
+  .chips-row::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto; padding:7px 14px; border-radius:999px; border:1px solid var(--paper-line);
+    background:var(--card); font-size:13px; color:var(--ink-soft); cursor:pointer; font-weight:600;
+    transition:transform .12s;
+  }
+  .chip:active{transform:scale(.94);}
+  .chip.active{background:var(--purple-800); color:#fff; border-color:var(--purple-800);}
+
+  /* ---------- generic section ---------- */
+  .section{padding:10px 16px;}
+  .section-title{font-size:13px; font-weight:700; color:var(--ink-soft); margin:14px 2px 8px; display:flex; align-items:center; justify-content:space-between;}
+  .section-title a{font-size:12px; color:var(--purple-700); font-weight:700; cursor:pointer;}
+  .card{background:var(--card); border-radius:var(--radius-md); box-shadow:var(--shadow-card); border:1px solid var(--paper-line);}
+
+  /* ---------- transaction rows ---------- */
+  .tx-row{display:flex; align-items:center; gap:12px; padding:12px 14px; border-bottom:1px dashed var(--paper-line); cursor:pointer; transition:background .1s;}
+  .tx-row:last-child{border-bottom:none;}
+  .tx-row:active{background:var(--paper);}
+  .tx-icon{width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:18px; flex:0 0 auto;}
+  .tx-icon.income{background:var(--income-soft);}
+  .tx-icon.expense{background:var(--expense-soft);}
+  .tx-mid{flex:1; min-width:0;}
+  .tx-cat{font-size:14px; font-weight:700;}
+  .tx-note{font-size:12px; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .tx-amt{font-family:var(--font-mono); font-weight:700; font-size:14.5px; flex:0 0 auto;}
+  .tx-amt.income{color:var(--income);}
+  .tx-amt.expense{color:var(--expense);}
+  .tx-date-head{display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink-soft); padding:8px 6px 4px; font-weight:700;}
+
+  .empty-state{text-align:center; padding:36px 16px; color:var(--ink-soft);}
+  .empty-state .emoji{font-size:36px; display:block; margin-bottom:8px;}
+
+  /* ---------- tab bar ---------- */
+  .tabbar{
+    position:fixed; bottom:0; left:0; right:0; z-index:30;
+    max-width:520px; margin:0 auto;
+    background:var(--card); border-top:1px solid var(--paper-line);
+    display:flex; padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    box-shadow:0 -6px 20px -14px rgba(76,29,149,.35);
+  }
+  .tab-btn{flex:1; background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; cursor:pointer; color:var(--ink-soft); font-size:10.5px; border-radius:10px; font-weight:600;}
+  .tab-btn .ic{font-size:19px; transition:transform .15s;}
+  .tab-btn.active{color:var(--purple-700); font-weight:700;}
+  .tab-btn.active .ic{transform:translateY(-2px) scale(1.1);}
+  .fab{
+    position:fixed; left:50%; transform:translateX(-50%); bottom:56px; z-index:31;
+    width:58px; height:58px; border-radius:50%; border:3px solid var(--paper);
+    background:linear-gradient(155deg, var(--gold-500), var(--gold-600)); color:var(--purple-950);
+    font-size:27px; display:flex; align-items:center; justify-content:center; cursor:pointer;
+    box-shadow:0 8px 20px -6px rgba(201,138,0,.6);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{ box-shadow:0 8px 20px -6px rgba(201,138,0,.6);} 50%{ box-shadow:0 8px 24px -2px rgba(201,138,0,.85);} }
+  .fab:active{transform:translateX(-50%) scale(.92);}
+
+  .view{display:none; animation:fadeIn .18s ease;}
+  .view.active{display:block;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+  /* ---------- period nav (reports) ---------- */
+  .period-nav{display:flex; align-items:center; justify-content:space-between; padding:6px 4px 12px;}
+  .period-nav .lbl{font-weight:700; font-size:15px; font-family:var(--font-mono);}
+  .nav-arrow{width:32px; height:32px; border-radius:50%; border:1px solid var(--paper-line); background:var(--card); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:15px;}
+  .nav-arrow:active{transform:scale(.9);}
+
+  .stat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px;}
+  .stat-box{background:var(--card); border:1px solid var(--paper-line); border-radius:var(--radius-md); padding:10px; text-align:center;}
+  .stat-box .lbl{font-size:10.5px; color:var(--ink-soft);}
+  .stat-box .val{font-family:var(--font-mono); font-weight:700; font-size:13.5px; margin-top:3px;}
+  .stat-box.net .val.pos{color:var(--income);}
+  .stat-box.net .val.neg{color:var(--expense);}
+
+  .chart-wrap{background:var(--card); border:1px solid var(--paper-line); border-radius:var(--radius-md); padding:14px 10px; margin-bottom:14px;}
+  .chart-wrap h3{margin:0 0 10px 6px; font-size:12.5px; color:var(--ink-soft); font-weight:700;}
+  .chart-canvas-h{position:relative; height:190px;}
+  .chart-canvas-h.donut{height:220px;}
+
+  .cat-breakdown-row{display:flex; align-items:center; gap:10px; padding:9px 4px; border-bottom:1px dashed var(--paper-line);}
+  .cat-breakdown-row:last-child{border-bottom:none;}
+  .cat-dot{width:10px; height:10px; border-radius:3px; flex:0 0 auto;}
+  .cat-breakdown-row .name{flex:1; font-size:13px;}
+  .cat-breakdown-row .pct{font-size:11px; color:var(--ink-soft); width:38px; text-align:right;}
+  .cat-breakdown-row .amt{font-family:var(--font-mono); font-size:13px; font-weight:700; width:96px; text-align:right;}
+
+  /* ---------- filters (list view) ---------- */
+  .filter-row{display:flex; gap:8px; margin-bottom:10px;}
+  .search-input{flex:1; padding:9px 12px; border-radius:var(--radius-sm); border:1px solid var(--paper-line); background:var(--card); font-size:13.5px;}
+  .select-input{padding:9px 10px; border-radius:var(--radius-sm); border:1px solid var(--paper-line); background:var(--card); font-size:13px;}
+
+  /* ---------- modal ---------- */
+  .overlay{position:fixed; inset:0; background:rgba(24,15,43,.55); z-index:50; display:none; align-items:flex-end; justify-content:center;}
+  .overlay.show{display:flex;}
+  .sheet{
+    width:100%; max-width:520px; background:var(--paper); border-radius:24px 24px 0 0;
+    padding:16px 18px calc(18px + env(safe-area-inset-bottom)); max-height:92vh; overflow-y:auto;
+    animation:slideUp .22s ease;
+  }
+  @keyframes slideUp{from{transform:translateY(30px); opacity:.4;} to{transform:none; opacity:1;}}
+  .sheet-handle{width:38px; height:4px; background:var(--paper-line); border-radius:3px; margin:0 auto 12px;}
+  .sheet h2{margin:0 0 14px; font-size:16px;}
+  .type-toggle{display:flex; background:var(--card); border:1px solid var(--paper-line); border-radius:999px; padding:3px; margin-bottom:14px;}
+  .type-toggle button{flex:1; border:none; background:none; padding:9px; border-radius:999px; font-weight:700; font-size:13.5px; cursor:pointer; color:var(--ink-soft);}
+  .type-toggle button.active.expense{background:var(--expense); color:#fff;}
+  .type-toggle button.active.income{background:var(--income); color:#fff;}
+
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12px; color:var(--ink-soft); margin-bottom:5px; font-weight:700;}
+  .amount-input{width:100%; border:1px solid var(--paper-line); background:var(--card); border-radius:var(--radius-sm); padding:12px 14px; font-size:22px; font-family:var(--font-mono); font-weight:700;}
+  .text-input, .date-input{width:100%; border:1px solid var(--paper-line); background:var(--card); border-radius:var(--radius-sm); padding:10px 12px; font-size:14px;}
+  .cat-grid{display:flex; flex-wrap:wrap; gap:8px;}
+  .cat-pill{padding:8px 12px; border-radius:999px; border:1px solid var(--paper-line); background:var(--card); font-size:13px; cursor:pointer; display:flex; align-items:center; gap:6px; transition:transform .1s;}
+  .cat-pill:active{transform:scale(.94);}
+  .cat-pill.active{border-color:var(--purple-700); background:var(--purple-200); font-weight:700;}
+  .cat-pill.addnew{color:var(--purple-700); font-weight:700;}
+
+  .btn-row{display:flex; gap:10px; margin-top:6px;}
+  .btn{flex:1; border:none; padding:13px; border-radius:var(--radius-sm); font-weight:700; font-size:14.5px; cursor:pointer;}
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--purple-800); color:#fff;}
+  .btn-danger{background:var(--expense-soft); color:var(--expense);}
+  .btn-ghost{background:var(--card); border:1px solid var(--paper-line); color:var(--ink-soft);}
+
+  .settings-item{display:flex; align-items:center; justify-content:space-between; padding:14px; border-bottom:1px solid var(--paper-line);}
+  .settings-item:last-child{border-bottom:none;}
+  .settings-item .t{font-size:14px; font-weight:600;}
+  .settings-item .s{font-size:11.5px; color:var(--ink-soft); margin-top:2px;}
+  .switch{width:44px; height:26px; border-radius:999px; background:var(--paper-line); position:relative; cursor:pointer; flex:0 0 auto;}
+  .switch.on{background:var(--purple-700);}
+  .switch .knob{position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:.15s;}
+  .switch.on .knob{left:21px;}
+
+  .manage-cat-row{display:flex; align-items:center; gap:8px; padding:9px 4px; border-bottom:1px dashed var(--paper-line);}
+  .manage-cat-row:last-child{border-bottom:none;}
+  .manage-cat-row span{flex:1; font-size:13.5px;}
+  .del-x{width:24px; height:24px; border-radius:50%; border:none; background:var(--expense-soft); color:var(--expense); cursor:pointer; font-size:13px;}
+
+  .toast{position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:var(--purple-950); color:#F3ECFF; padding:10px 18px; border-radius:999px; font-size:13px; z-index:60; box-shadow:0 6px 18px -6px rgba(0,0,0,.4); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; font-weight:600;}
+  .toast.show{opacity:1; transform:translate(-50%,-6px);}
+
+  .install-banner{margin:10px 16px 0; background:var(--gold-100); border:1px solid var(--gold-300); border-radius:var(--radius-md); padding:12px 14px; display:none; align-items:center; gap:10px; font-size:12.5px;}
+  .install-banner.show{display:flex;}
+  .install-banner button{flex:0 0 auto; background:var(--purple-800); color:#fff; border:none; padding:8px 12px; border-radius:999px; font-size:12px; font-weight:700; cursor:pointer;}
+
+  #confettiCanvas{position:fixed; inset:0; pointer-events:none; z-index:70;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== App bar ===== -->
+  <div class="appbar">
+    <div class="appbar-row">
+      <div>
+        <h1><span class="mascot">🐘</span> ບັນຊີລ້ານຊ້າງ</h1>
+        <div class="date-today" id="todayLabel"></div>
+        <div class="streak-badge" id="streakBadge" style="display:none;">🔥 <span id="streakCount">0</span> ວັນຕິດຕໍ່ກັນ</div>
+      </div>
+      <button class="icon-btn" id="themeToggleBtn" title="ປ່ຽນທີມ">🌙</button>
+    </div>
+
+    <div class="balance-card">
+      <div class="balance-label" id="pbPeriodLabel">ຍອດເຫຼືອ</div>
+      <div class="balance-amount mono" id="pbBalance">₭0</div>
+      <div class="balance-stats">
+        <div class="bs-stat in"><div class="lbl">▲ ລາຍຮັບ</div><div class="val mono" id="pbIncome">₭0</div></div>
+        <div class="bs-stat out"><div class="lbl">▼ ລາຍຈ່າຍ</div><div class="val mono" id="pbExpense">₭0</div></div>
+      </div>
+    </div>
+
+    <div class="chips-row" id="homeChips">
+      <div class="chip active" data-range="day">ມື້ນີ້</div>
+      <div class="chip" data-range="week">ອາທິດນີ້</div>
+      <div class="chip" data-range="month">ເດືອນນີ້</div>
+      <div class="chip" data-range="year">ປີນີ້</div>
+      <div class="chip" data-range="all">ທັງໝົດ</div>
+    </div>
+  </div>
+  <div class="textile-strip"></div>
+
+  <div class="install-banner" id="installBanner">
+    <span>📲 ຕິດຕັ້ງແອັບນີ້ໃສ່ໜ້າຈໍຫຼັກໂທລະສັບ ໃຊ້ແບບອອບໄລນ໌ໄດ້</span>
+    <button id="installBtn">ຕິດຕັ້ງ</button>
+  </div>
+
+  <!-- ===== HOME VIEW ===== -->
+  <div class="view active" id="view-home">
+    <div class="section">
+      <div class="chart-wrap">
+        <h3>ແນວໂນ້ມ 7 ຊ່ວງລ່າສຸດ</h3>
+        <div class="chart-canvas-h"><canvas id="trendChart"></canvas></div>
+      </div>
+      <div class="section-title">ລາຍການລ່າສຸດ <a data-goto="list">ເບິ່ງທັງໝົດ →</a></div>
+      <div class="card" id="recentList"></div>
+    </div>
+  </div>
+
+  <!-- ===== LIST VIEW ===== -->
+  <div class="view" id="view-list">
+    <div class="section">
+      <div class="filter-row">
+        <input class="search-input" id="searchInput" placeholder="ຄົ້ນຫາໝວດໝູ່/ບັນທຶກ..." />
+        <select class="select-input" id="filterType">
+          <option value="all">ທັງໝົດ</option>
+          <option value="income">ລາຍຮັບ</option>
+          <option value="expense">ລາຍຈ່າຍ</option>
+        </select>
+      </div>
+      <div id="listContainer"></div>
+    </div>
+  </div>
+
+  <!-- ===== REPORTS VIEW ===== -->
+  <div class="view" id="view-reports">
+    <div class="section">
+      <div class="chips-row" id="reportChips" style="padding:0 0 10px;">
+        <div class="chip" data-mode="week">ລາຍອາທິດ</div>
+        <div class="chip active" data-mode="month">ລາຍເດືອນ</div>
+        <div class="chip" data-mode="year">ລາຍປີ</div>
+      </div>
+
+      <div class="period-nav">
+        <div class="nav-arrow" id="navPrev">‹</div>
+        <div class="lbl" id="periodLabel">-</div>
+        <div class="nav-arrow" id="navNext">›</div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box"><div class="lbl">ລາຍຮັບ</div><div class="val mono" id="repIncome" style="color:var(--income)">₭0</div></div>
+        <div class="stat-box"><div class="lbl">ລາຍຈ່າຍ</div><div class="val mono" id="repExpense" style="color:var(--expense)">₭0</div></div>
+        <div class="stat-box net"><div class="lbl">ຍອດເຫຼືອ</div><div class="val mono" id="repNet">₭0</div></div>
+      </div>
+
+      <div class="chart-wrap">
+        <h3 id="barChartTitle">ປຽບທຽບລາຍຮັບ-ລາຍຈ່າຍ</h3>
+        <div class="chart-canvas-h"><canvas id="barChart"></canvas></div>
+      </div>
+
+      <div class="chart-wrap">
+        <h3>ສັດສ່ວນລາຍຈ່າຍຕາມໝວດໝູ່</h3>
+        <div class="chart-canvas-h donut"><canvas id="donutChart"></canvas></div>
+        <div id="catBreakdownList" style="margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SETTINGS VIEW ===== -->
+  <div class="view" id="view-settings">
+    <div class="section">
+      <div class="section-title">ທົ່ວໄປ</div>
+      <div class="card">
+        <div class="settings-item">
+          <div><div class="t">ໂໝດມືດ</div><div class="s">ປັບສີໃຫ້ເໝາະກັບຕອນກາງຄືນ</div></div>
+          <div class="switch" id="darkSwitch"><div class="knob"></div></div>
+        </div>
+      </div>
+
+      <div class="section-title">ຈັດການໝວດໝູ່ລາຍຮັບ</div>
+      <div class="card" style="padding:8px 10px;">
+        <div id="incomeCatManage"></div>
+        <div style="display:flex; gap:6px; padding:8px 4px 4px;">
+          <input class="text-input" id="newIncomeCat" placeholder="ເພີ່ມໝວດໝູ່ລາຍຮັບໃໝ່" />
+          <button class="btn btn-primary" style="flex:0 0 auto; padding:8px 14px;" id="addIncomeCatBtn">ເພີ່ມ</button>
+        </div>
+      </div>
+
+      <div class="section-title">ຈັດການໝວດໝູ່ລາຍຈ່າຍ</div>
+      <div class="card" style="padding:8px 10px;">
+        <div id="expenseCatManage"></div>
+        <div style="display:flex; gap:6px; padding:8px 4px 4px;">
+          <input class="text-input" id="newExpenseCat" placeholder="ເພີ່ມໝວດໝູ່ລາຍຈ່າຍໃໝ່" />
+          <button class="btn btn-primary" style="flex:0 0 auto; padding:8px 14px;" id="addExpenseCatBtn">ເພີ່ມ</button>
+        </div>
+      </div>
+
+      <div class="section-title">ຂໍ້ມູນ</div>
+      <div class="card">
+        <div class="settings-item" style="cursor:pointer;" id="exportCsvBtn"><div class="t">ສົ່ງອອກເປັນ CSV</div><div>⬇️</div></div>
+        <div class="settings-item" style="cursor:pointer;" id="exportJsonBtn"><div class="t">ສຳຮອງຂໍ້ມູນ (JSON)</div><div>⬇️</div></div>
+        <div class="settings-item" style="cursor:pointer;" id="importJsonBtn"><div class="t">ນຳເຂົ້າຂໍ້ມູນ (JSON)</div><div>⬆️</div></div>
+        <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+        <div class="settings-item" style="cursor:pointer;" id="clearAllBtn"><div class="t" style="color:var(--expense);">ລຶບຂໍ້ມູນທັງໝົດ</div><div>🗑️</div></div>
+      </div>
+
+      <div class="section-title">ກ່ຽວກັບ</div>
+      <div class="card" style="padding:14px; font-size:12.5px; color:var(--ink-soft); line-height:1.7;">
+        🐘 ບັນຊີລ້ານຊ້າງ v1.0 — ບັນທຶກ ແລະ ສະຫຼຸບລາຍຮັບລາຍຈ່າຍ ລາຍວັນ/ອາທິດ/ເດືອນ/ປີ ເຮັດວຽກແບບ PWA ຕິດຕັ້ງໃສ່ໂທລະສັບ ແລະ ໃຊ້ແບບອອບໄລນ໌ໄດ້ ຂໍ້ມູນທັງໝົດເກັບໄວ້ໃນເຄື່ອງຂອງທ່ານເທົ່ານັ້ນ.
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Tab bar ===== -->
+  <div class="fab" id="fabAdd">+</div>
+  <div class="tabbar">
+    <button class="tab-btn active" data-view="home"><span class="ic">🏠</span>ໜ້າຫຼັກ</button>
+    <button class="tab-btn" data-view="list"><span class="ic">📋</span>ລາຍການ</button>
+    <button class="tab-btn" data-view="reports"><span class="ic">📊</span>ລາຍງານ</button>
+    <button class="tab-btn" data-view="settings"><span class="ic">⚙️</span>ຕັ້ງຄ່າ</button>
+  </div>
+</div>
+
+<!-- ===== Add/Edit modal ===== -->
+<div class="overlay" id="txOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2 id="txSheetTitle">ເພີ່ມລາຍການ</h2>
+    <div class="type-toggle">
+      <button type="button" class="type-btn expense active" data-type="expense">ລາຍຈ່າຍ</button>
+      <button type="button" class="type-btn income" data-type="income">ລາຍຮັບ</button>
+    </div>
+    <div class="field">
+      <label>ຈຳນວນເງິນ (ກີບ)</label>
+      <input class="amount-input" id="txAmount" type="number" inputmode="decimal" placeholder="0" />
+    </div>
+    <div class="field">
+      <label>ໝວດໝູ່</label>
+      <div class="cat-grid" id="txCatGrid"></div>
+    </div>
+    <div class="field">
+      <label>ວັນທີ</label>
+      <input class="date-input" id="txDate" type="date" />
+    </div>
+    <div class="field">
+      <label>ບັນທຶກ (ບໍ່ບັງຄັບ)</label>
+      <input class="text-input" id="txNote" placeholder="ເຊັ່ນ: ອາຫານທ່ຽງກັບໝູ່" />
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="txCancelBtn">ຍົກເລີກ</button>
+      <button class="btn btn-danger" id="txDeleteBtn" style="display:none;">ລຶບ</button>
+      <button class="btn btn-primary" id="txSaveBtn">ບັນທຶກ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="confettiCanvas"></canvas>
+
+<script>
+/* ============================================================
+   ບັນຊີລ້ານຊ້າງ — Lao Expense/Income Tracker PWA
+   Vanilla JS, localStorage persistence
+   ============================================================ */
+
+const STORE_KEY = "bx_transactions_v1";
+const CAT_KEY = "bx_categories_v1";
+const THEME_KEY = "bx_theme_v1";
+
+const DEFAULT_CATEGORIES = {
+  income: [
+    {name:"ເງິນເດືອນ", icon:"💰"},
+    {name:"ໂບນັດ", icon:"🎁"},
+    {name:"ທຸລະກິດ", icon:"🏢"},
+    {name:"ການລົງທຶນ", icon:"📈"},
+    {name:"ອື່ນໆ", icon:"✨"}
+  ],
+  expense: [
+    {name:"ອາຫານ", icon:"🍜"},
+    {name:"ການເດີນທາງ", icon:"🚗"},
+    {name:"ທີ່ພັກ/ເຮືອນ", icon:"🏠"},
+    {name:"ຊື້ເຄື່ອງ", icon:"🛍️"},
+    {name:"ຄ່າໄຟ/ຄ່ານ້ຳ", icon:"💡"},
+    {name:"ສຸຂະພາບ", icon:"🏥"},
+    {name:"ບັນເທີງ", icon:"🎬"},
+    {name:"ການສຶກສາ", icon:"📚"},
+    {name:"ຜ່ອນຊຳລະ", icon:"💳"},
+    {name:"ອື່ນໆ", icon:"✨"}
+  ]
+};
+
+const LAO_MONTHS = ["ມັງກອນ","ກຸມພາ","ມີນາ","ເມສາ","ພຶດສະພາ","ມິຖຸນາ","ກໍລະກົດ","ສິງຫາ","ກັນຍາ","ຕຸລາ","ພະຈິກ","ທັນວາ"];
+const LAO_MONTHS_SHORT = ["ມ.ກ.","ກ.ພ.","ມ.ນ.","ມ.ສ.","ພ.ພ.","ມິ.ຖ.","ກ.ລ.","ສ.ຫ.","ກ.ຍ.","ຕ.ລ.","ພ.ຈ.","ທ.ວ."];
+const LAO_DAYS_SHORT = ["ອາ","ຈ","ອ","ພ","ພຫ","ສຸ","ສ"];
+
+// ---------- State ----------
+let transactions = loadTransactions();
+let categories = loadCategories();
+let currentView = "home";
+let homeRange = "day";
+let reportMode = "month";
+let reportAnchor = new Date();
+let editingTxId = null;
+let txType = "expense";
+let selectedCat = null;
+let trendChartInst = null, barChartInst = null, donutChartInst = null;
+let deferredInstallPrompt = null;
+
+// ---------- Storage helpers ----------
+function loadTransactions(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }catch(e){ return []; }
+}
+function saveTransactions(){
+  localStorage.setItem(STORE_KEY, JSON.stringify(transactions));
+}
+function loadCategories(){
+  try{
+    const c = JSON.parse(localStorage.getItem(CAT_KEY));
+    if(c && c.income && c.expense) return c;
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+}
+function saveCategories(){
+  localStorage.setItem(CAT_KEY, JSON.stringify(categories));
+}
+
+// ---------- Utils ----------
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function fmtMoney(n){
+  const v = Math.round(n);
+  const sign = v<0 ? "-" : "";
+  const s = Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return sign + "₭" + s;
+}
+function toISO(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"), day=String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+function parseISO(s){ const [y,m,d]=s.split("-").map(Number); return new Date(y, m-1, d); }
+function startOfDay(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function startOfWeek(d){ // Monday start
+  const x = startOfDay(d);
+  const day = (x.getDay()+6)%7;
+  return addDays(x, -day);
+}
+function startOfMonth(d){ return new Date(d.getFullYear(), d.getMonth(), 1); }
+function startOfYear(d){ return new Date(d.getFullYear(), 0, 1); }
+
+function catMeta(type, name){
+  const list = categories[type] || [];
+  return list.find(c=>c.name===name) || {name, icon:"✨"};
+}
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.classList.remove("show"), 1800);
+}
+
+// ---------- Playful confetti burst ----------
+const confettiCanvas = document.getElementById("confettiCanvas");
+const cctx = confettiCanvas.getContext("2d");
+function resizeConfetti(){ confettiCanvas.width = innerWidth; confettiCanvas.height = innerHeight; }
+resizeConfetti();
+window.addEventListener("resize", resizeConfetti);
+const CONFETTI_COLORS = ["#8B5CF6","#F5B400","#D6336C","#0E9F6E","#FBD26B","#6D28D9"];
+function burstConfetti(originX, originY){
+  const particles = [];
+  const count = 42;
+  for(let i=0;i<count;i++){
+    const angle = (Math.random()*Math.PI*2);
+    const speed = 3 + Math.random()*5;
+    particles.push({
+      x: originX, y: originY,
+      vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed - 3,
+      size: 4 + Math.random()*5,
+      color: CONFETTI_COLORS[Math.floor(Math.random()*CONFETTI_COLORS.length)],
+      rot: Math.random()*Math.PI, vr:(Math.random()-0.5)*0.3,
+      life: 0, maxLife: 55 + Math.random()*20
+    });
+  }
+  let frame = 0;
+  function tick(){
+    cctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+    let alive = false;
+    particles.forEach(p=>{
+      if(p.life > p.maxLife) return;
+      alive = true;
+      p.vy += 0.16; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life++;
+      const opacity = 1 - (p.life/p.maxLife);
+      cctx.save();
+      cctx.globalAlpha = Math.max(opacity,0);
+      cctx.translate(p.x,p.y); cctx.rotate(p.rot);
+      cctx.fillStyle = p.color;
+      cctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.6);
+      cctx.restore();
+    });
+    frame++;
+    if(alive) requestAnimationFrame(tick);
+    else cctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+  }
+  tick();
+}
+
+// ---------- Range computation ----------
+function rangeFor(kind, anchor){
+  const a = anchor || new Date();
+  if(kind==="day"){ const s=startOfDay(a); return [s, addDays(s,1)]; }
+  if(kind==="week"){ const s=startOfWeek(a); return [s, addDays(s,7)]; }
+  if(kind==="month"){ const s=startOfMonth(a); const e=new Date(s.getFullYear(), s.getMonth()+1, 1); return [s,e]; }
+  if(kind==="year"){ const s=startOfYear(a); const e=new Date(s.getFullYear()+1,0,1); return [s,e]; }
+  if(kind==="all"){ return [new Date(2000,0,1), new Date(2100,0,1)]; }
+  return [new Date(2000,0,1), new Date(2100,0,1)];
+}
+function txInRange(t, start, end){
+  const d = parseISO(t.date);
+  return d >= start && d < end;
+}
+function sumFor(list){
+  let income=0, expense=0;
+  list.forEach(t=>{ if(t.type==="income") income+=t.amount; else expense+=t.amount; });
+  return {income, expense, net: income-expense};
+}
+function periodLabelText(kind, anchor){
+  const a = anchor;
+  if(kind==="week"){
+    const s = startOfWeek(a), e = addDays(s,6);
+    const sameMonth = s.getMonth()===e.getMonth();
+    if(sameMonth) return `${s.getDate()}-${e.getDate()} ${LAO_MONTHS_SHORT[e.getMonth()]} ${e.getFullYear()}`;
+    return `${s.getDate()} ${LAO_MONTHS_SHORT[s.getMonth()]} - ${e.getDate()} ${LAO_MONTHS_SHORT[e.getMonth()]} ${e.getFullYear()}`;
+  }
+  if(kind==="month"){ return `${LAO_MONTHS[a.getMonth()]} ${a.getFullYear()}`; }
+  if(kind==="year"){ return `ປີ ${a.getFullYear()}`; }
+  return "";
+}
+
+// ---------- Streak (playful gamification) ----------
+function computeStreak(){
+  const daysWithTx = new Set(transactions.map(t=>t.date));
+  let streak = 0;
+  let cursor = startOfDay(new Date());
+  if(!daysWithTx.has(toISO(cursor))){
+    cursor = addDays(cursor, -1);
+    if(!daysWithTx.has(toISO(cursor))) return 0;
+  }
+  while(daysWithTx.has(toISO(cursor))){
+    streak++;
+    cursor = addDays(cursor, -1);
+  }
+  return streak;
+}
+function renderStreak(){
+  const streak = computeStreak();
+  const badge = document.getElementById("streakBadge");
+  if(streak >= 2){
+    badge.style.display = "inline-flex";
+    document.getElementById("streakCount").textContent = streak;
+  } else {
+    badge.style.display = "none";
+  }
+}
+
+// ============================================================
+//  RENDER: HOME
+// ============================================================
+function renderHome(){
+  const [s,e] = rangeFor(homeRange, new Date());
+  const list = transactions.filter(t=>txInRange(t,s,e));
+  const {income, expense, net} = sumFor(list);
+  document.getElementById("pbBalance").textContent = fmtMoney(net);
+  document.getElementById("pbIncome").textContent = fmtMoney(income);
+  document.getElementById("pbExpense").textContent = fmtMoney(expense);
+  const labelMap = {day:"ຍອດເຫຼືອມື້ນີ້", week:"ຍອດເຫຼືອອາທິດນີ້", month:"ຍອດເຫຼືອເດືອນນີ້", year:"ຍອດເຫຼືອປີນີ້", all:"ຍອດເຫຼືອທັງໝົດ"};
+  document.getElementById("pbPeriodLabel").textContent = labelMap[homeRange];
+
+  renderStreak();
+
+  const recent = [...transactions].sort((a,b)=> (b.date+b.time).localeCompare(a.date+a.time)).slice(0,5);
+  const container = document.getElementById("recentList");
+  container.innerHTML = "";
+  if(recent.length===0){
+    container.innerHTML = `<div class="empty-state"><span class="emoji">🐘</span>ຍັງບໍ່ທັນມີລາຍການ<br>ກົດປຸ່ມ + ເພື່ອເພີ່ມລາຍການທຳອິດຂອງທ່ານ</div>`;
+  } else {
+    recent.forEach(t=> container.appendChild(txRowEl(t)));
+  }
+
+  renderTrendChart();
+}
+
+function txRowEl(t){
+  const row = document.createElement("div");
+  row.className = "tx-row";
+  const meta = catMeta(t.type, t.category);
+  row.innerHTML = `
+    <div class="tx-icon ${t.type}">${meta.icon}</div>
+    <div class="tx-mid">
+      <div class="tx-cat">${escapeHtml(t.category)}</div>
+      <div class="tx-note">${t.note ? escapeHtml(t.note) : formatDateLoShort(t.date)}</div>
+    </div>
+    <div class="tx-amt ${t.type}">${t.type==="income"?"+":"-"}${fmtMoney(t.amount)}</div>
+  `;
+  row.addEventListener("click", ()=> openTxModal(t));
+  return row;
+}
+function escapeHtml(s){ const d=document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function formatDateLoShort(iso){
+  const d = parseISO(iso);
+  return `${d.getDate()} ${LAO_MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function renderTrendChart(){
+  const ctx = document.getElementById("trendChart");
+  let labels=[], incomeData=[], expenseData=[];
+  const gran = (homeRange==="year" || homeRange==="all") ? "month" : "day";
+  if(gran==="day"){
+    for(let i=6;i>=0;i--){
+      const day = addDays(startOfDay(new Date()), -i);
+      const [s,e] = [day, addDays(day,1)];
+      const list = transactions.filter(t=>txInRange(t,s,e));
+      const sums = sumFor(list);
+      labels.push(LAO_DAYS_SHORT[day.getDay()]);
+      incomeData.push(sums.income); expenseData.push(sums.expense);
+    }
+  } else {
+    for(let i=6;i>=0;i--){
+      const ref = new Date(new Date().getFullYear(), new Date().getMonth()-i, 1);
+      const s = startOfMonth(ref), e = new Date(s.getFullYear(), s.getMonth()+1,1);
+      const list = transactions.filter(t=>txInRange(t,s,e));
+      const sums = sumFor(list);
+      labels.push(LAO_MONTHS_SHORT[ref.getMonth()]);
+      incomeData.push(sums.income); expenseData.push(sums.expense);
+    }
+  }
+  if(trendChartInst) trendChartInst.destroy();
+  trendChartInst = new Chart(ctx, {
+    type:"bar",
+    data:{ labels, datasets:[
+      {label:"ລາຍຮັບ", data:incomeData, backgroundColor:"#0E9F6E", borderRadius:4, maxBarThickness:14},
+      {label:"ລາຍຈ່າຍ", data:expenseData, backgroundColor:"#D6336C", borderRadius:4, maxBarThickness:14}
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:"bottom", labels:{boxWidth:10, font:{size:11}}}},
+      scales:{ x:{grid:{display:false}}, y:{ticks:{callback:v=>"₭"+v}, grid:{color:"rgba(76,29,149,.06)"}} }
+    }
+  });
+}
+
+// ============================================================
+//  RENDER: LIST
+// ============================================================
+function renderList(){
+  const search = (document.getElementById("searchInput").value||"").toLowerCase();
+  const type = document.getElementById("filterType").value;
+  let list = transactions.filter(t=>{
+    if(type!=="all" && t.type!==type) return false;
+    if(search){
+      const hay = (t.category+" "+(t.note||"")).toLowerCase();
+      if(!hay.includes(search)) return false;
+    }
+    return true;
+  });
+  list.sort((a,b)=> (b.date+b.time).localeCompare(a.date+a.time));
+  const container = document.getElementById("listContainer");
+  container.innerHTML = "";
+  if(list.length===0){
+    container.innerHTML = `<div class="empty-state"><span class="emoji">🔍</span>ບໍ່ພົບລາຍການ</div>`;
+    return;
+  }
+  const groups = {};
+  list.forEach(t=>{ (groups[t.date] = groups[t.date]||[]).push(t); });
+  Object.keys(groups).sort().reverse().forEach(dateKey=>{
+    const dayList = groups[dateKey];
+    const sums = sumFor(dayList);
+    const wrap = document.createElement("div");
+    wrap.className = "tx-date-group card";
+    wrap.style.marginBottom="10px";
+    const head = document.createElement("div");
+    head.className = "tx-date-head";
+    head.innerHTML = `<span>${formatDateLoShort(dateKey)}</span><span class="mono">${sums.net>=0?"+":""}${fmtMoney(sums.net)}</span>`;
+    wrap.appendChild(head);
+    dayList.forEach(t=> wrap.appendChild(txRowEl(t)));
+    container.appendChild(wrap);
+  });
+}
+
+// ============================================================
+//  RENDER: REPORTS
+// ============================================================
+function renderReports(){
+  document.getElementById("periodLabel").textContent = periodLabelText(reportMode, reportAnchor);
+  const [s,e] = rangeFor(reportMode, reportAnchor);
+  const list = transactions.filter(t=>txInRange(t,s,e));
+  const sums = sumFor(list);
+  document.getElementById("repIncome").textContent = fmtMoney(sums.income);
+  document.getElementById("repExpense").textContent = fmtMoney(sums.expense);
+  const netEl = document.getElementById("repNet");
+  netEl.textContent = (sums.net>=0?"+":"") + fmtMoney(sums.net);
+  netEl.className = "val mono " + (sums.net>=0?"pos":"neg");
+
+  renderBarChart(list, s, e);
+  renderDonut(list);
+}
+
+function renderBarChart(list, s, e){
+  const ctx = document.getElementById("barChart");
+  let labels=[], incomeData=[], expenseData=[];
+  const titleEl = document.getElementById("barChartTitle");
+
+  if(reportMode==="week"){
+    titleEl.textContent = "ລາຍຮັບ-ລາຍຈ່າຍລາຍວັນໃນອາທິດ";
+    for(let i=0;i<7;i++){
+      const day = addDays(s,i);
+      const dayList = list.filter(t=>parseISO(t.date).getTime()===day.getTime());
+      const sums = sumFor(dayList);
+      labels.push(LAO_DAYS_SHORT[day.getDay()]);
+      incomeData.push(sums.income); expenseData.push(sums.expense);
+    }
+  } else if(reportMode==="month"){
+    titleEl.textContent = "ລາຍຮັບ-ລາຍຈ່າຍລາຍອາທິດໃນເດືອນ";
+    let wkStart = s, idx=1;
+    while(wkStart < e){
+      const wkEnd = new Date(Math.min(addDays(wkStart,7).getTime(), e.getTime()));
+      const wkList = list.filter(t=>{ const d=parseISO(t.date); return d>=wkStart && d<wkEnd; });
+      const sums = sumFor(wkList);
+      labels.push("ອາທິດ "+idx);
+      incomeData.push(sums.income); expenseData.push(sums.expense);
+      wkStart = wkEnd; idx++;
+    }
+  } else if(reportMode==="year"){
+    titleEl.textContent = "ລາຍຮັບ-ລາຍຈ່າຍລາຍເດືອນໃນປີ";
+    for(let m=0;m<12;m++){
+      const mStart = new Date(s.getFullYear(), m, 1), mEnd = new Date(s.getFullYear(), m+1, 1);
+      const mList = list.filter(t=>{ const d=parseISO(t.date); return d>=mStart && d<mEnd; });
+      const sums = sumFor(mList);
+      labels.push(LAO_MONTHS_SHORT[m]);
+      incomeData.push(sums.income); expenseData.push(sums.expense);
+    }
+  }
+
+  if(barChartInst) barChartInst.destroy();
+  barChartInst = new Chart(ctx, {
+    type:"bar",
+    data:{ labels, datasets:[
+      {label:"ລາຍຮັບ", data:incomeData, backgroundColor:"#0E9F6E", borderRadius:4, maxBarThickness:22},
+      {label:"ລາຍຈ່າຍ", data:expenseData, backgroundColor:"#D6336C", borderRadius:4, maxBarThickness:22}
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:"bottom", labels:{boxWidth:10, font:{size:11}}}},
+      scales:{ x:{grid:{display:false}, ticks:{font:{size:10}}}, y:{ticks:{callback:v=>"₭"+v}, grid:{color:"rgba(76,29,149,.06)"}} }
+    }
+  });
+}
+
+const PALETTE = ["#6D28D9","#F5B400","#D6336C","#0E9F6E","#3E6B8A","#8A5A3E","#8B5CF6","#8A4E6B","#5E5E5E","#B27A22"];
+
+function renderDonut(list){
+  const expenses = list.filter(t=>t.type==="expense");
+  const byCat = {};
+  expenses.forEach(t=>{ byCat[t.category] = (byCat[t.category]||0) + t.amount; });
+  const entries = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  const total = entries.reduce((a,[,v])=>a+v,0);
+
+  const ctx = document.getElementById("donutChart");
+  if(donutChartInst) donutChartInst.destroy();
+
+  if(entries.length===0){
+    ctx.getContext("2d").clearRect(0,0,ctx.width,ctx.height);
+    document.getElementById("catBreakdownList").innerHTML = `<div class="empty-state" style="padding:16px;"><span class="emoji">🍩</span>ບໍ່ມີລາຍຈ່າຍໃນຊ່ວງນີ້</div>`;
+    return;
+  }
+
+  donutChartInst = new Chart(ctx, {
+    type:"doughnut",
+    data:{ labels: entries.map(e=>e[0]), datasets:[{ data: entries.map(e=>e[1]), backgroundColor: entries.map((_,i)=>PALETTE[i%PALETTE.length]), borderWidth:2, borderColor: getComputedStyle(document.body).getPropertyValue('--card') || '#fff' }]},
+    options:{ responsive:true, maintainAspectRatio:false, cutout:"62%", plugins:{legend:{display:false}} }
+  });
+
+  const listEl = document.getElementById("catBreakdownList");
+  listEl.innerHTML = entries.map((([name,amt],i)=>{
+    const pct = total? Math.round((amt/total)*100) : 0;
+    const meta = catMeta("expense", name);
+    return `<div class="cat-breakdown-row">
+      <div class="cat-dot" style="background:${PALETTE[i%PALETTE.length]}"></div>
+      <div class="name">${meta.icon} ${escapeHtml(name)}</div>
+      <div class="pct">${pct}%</div>
+      <div class="amt">${fmtMoney(amt)}</div>
+    </div>`;
+  })).join("");
+}
+
+// ============================================================
+//  RENDER: SETTINGS
+// ============================================================
+function renderSettings(){
+  renderCatManage("income");
+  renderCatManage("expense");
+}
+function renderCatManage(type){
+  const el = document.getElementById(type==="income"?"incomeCatManage":"expenseCatManage");
+  el.innerHTML = "";
+  categories[type].forEach(c=>{
+    const row = document.createElement("div");
+    row.className = "manage-cat-row";
+    row.innerHTML = `<span>${c.icon} ${escapeHtml(c.name)}</span><button class="del-x">✕</button>`;
+    row.querySelector(".del-x").addEventListener("click", ()=>{
+      const inUse = transactions.some(t=>t.type===type && t.category===c.name);
+      if(inUse){ toast("ໝວດໝູ່ນີ້ຍັງມີລາຍການໃຊ້ຢູ່ ລຶບບໍ່ໄດ້"); return; }
+      categories[type] = categories[type].filter(x=>x.name!==c.name);
+      saveCategories(); renderCatManage(type);
+    });
+    el.appendChild(row);
+  });
+}
+
+// ============================================================
+//  VIEW SWITCHING
+// ============================================================
+function switchView(v){
+  currentView = v;
+  document.querySelectorAll(".view").forEach(el=>el.classList.remove("active"));
+  document.getElementById("view-"+v).classList.add("active");
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active", b.dataset.view===v));
+  if(v==="home") renderHome();
+  if(v==="list") renderList();
+  if(v==="reports") renderReports();
+  if(v==="settings") renderSettings();
+}
+document.querySelectorAll(".tab-btn").forEach(b=> b.addEventListener("click", ()=>switchView(b.dataset.view)));
+document.querySelectorAll("[data-goto]").forEach(el=> el.addEventListener("click", ()=>switchView(el.dataset.goto)));
+
+document.getElementById("homeChips").addEventListener("click", (ev)=>{
+  const chip = ev.target.closest(".chip"); if(!chip) return;
+  document.querySelectorAll("#homeChips .chip").forEach(c=>c.classList.remove("active"));
+  chip.classList.add("active");
+  homeRange = chip.dataset.range;
+  renderHome();
+});
+
+document.getElementById("reportChips").addEventListener("click", (ev)=>{
+  const chip = ev.target.closest(".chip"); if(!chip) return;
+  document.querySelectorAll("#reportChips .chip").forEach(c=>c.classList.remove("active"));
+  chip.classList.add("active");
+  reportMode = chip.dataset.mode;
+  reportAnchor = new Date();
+  renderReports();
+});
+document.getElementById("navPrev").addEventListener("click", ()=>{
+  reportAnchor = shiftAnchor(reportMode, reportAnchor, -1);
+  renderReports();
+});
+document.getElementById("navNext").addEventListener("click", ()=>{
+  reportAnchor = shiftAnchor(reportMode, reportAnchor, 1);
+  renderReports();
+});
+function shiftAnchor(mode, a, dir){
+  if(mode==="week") return addDays(a, 7*dir);
+  if(mode==="month") return new Date(a.getFullYear(), a.getMonth()+dir, 1);
+  if(mode==="year") return new Date(a.getFullYear()+dir, a.getMonth(), 1);
+  return a;
+}
+
+document.getElementById("searchInput").addEventListener("input", renderList);
+document.getElementById("filterType").addEventListener("change", renderList);
+
+// ============================================================
+//  TRANSACTION MODAL
+// ============================================================
+const txOverlay = document.getElementById("txOverlay");
+function openTxModal(existing){
+  editingTxId = existing ? existing.id : null;
+  txType = existing ? existing.type : "expense";
+  selectedCat = existing ? existing.category : null;
+  document.getElementById("txSheetTitle").textContent = existing ? "ແກ້ໄຂລາຍການ" : "ເພີ່ມລາຍການ";
+  document.getElementById("txAmount").value = existing ? existing.amount : "";
+  document.getElementById("txDate").value = existing ? existing.date : toISO(new Date());
+  document.getElementById("txNote").value = existing ? (existing.note||"") : "";
+  document.getElementById("txDeleteBtn").style.display = existing ? "block" : "none";
+  updateTypeToggleUI();
+  renderCatGrid();
+  txOverlay.classList.add("show");
+}
+function closeTxModal(){ txOverlay.classList.remove("show"); }
+document.getElementById("txCancelBtn").addEventListener("click", closeTxModal);
+document.getElementById("fabAdd").addEventListener("click", ()=>openTxModal(null));
+
+document.querySelectorAll(".type-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    txType = btn.dataset.type;
+    selectedCat = null;
+    updateTypeToggleUI();
+    renderCatGrid();
+  });
+});
+function updateTypeToggleUI(){
+  document.querySelectorAll(".type-btn").forEach(b=> b.classList.toggle("active", b.dataset.type===txType));
+}
+function renderCatGrid(){
+  const grid = document.getElementById("txCatGrid");
+  grid.innerHTML = "";
+  categories[txType].forEach(c=>{
+    const pill = document.createElement("div");
+    pill.className = "cat-pill" + (selectedCat===c.name ? " active":"");
+    pill.innerHTML = `${c.icon} ${escapeHtml(c.name)}`;
+    pill.addEventListener("click", ()=>{ selectedCat = c.name; renderCatGrid(); });
+    grid.appendChild(pill);
+  });
+  const addPill = document.createElement("div");
+  addPill.className = "cat-pill addnew";
+  addPill.textContent = "+ ໝວດໃໝ່";
+  addPill.addEventListener("click", ()=>{
+    const name = prompt("ຊື່ໝວດໝູ່ໃໝ່:");
+    if(name && name.trim()){
+      categories[txType].push({name:name.trim(), icon:"✨"});
+      saveCategories();
+      selectedCat = name.trim();
+      renderCatGrid();
+    }
+  });
+  grid.appendChild(addPill);
+}
+
+document.getElementById("txSaveBtn").addEventListener("click", (ev)=>{
+  const amount = parseFloat(document.getElementById("txAmount").value);
+  const date = document.getElementById("txDate").value;
+  const note = document.getElementById("txNote").value.trim();
+  if(!amount || amount<=0){ toast("ກະລຸນາລະບຸຈຳນວນເງິນໃຫ້ຖືກຕ້ອງ"); return; }
+  if(!selectedCat){ toast("ກະລຸນາເລືອກໝວດໝູ່"); return; }
+  if(!date){ toast("ກະລຸນາລະບຸວັນທີ"); return; }
+
+  if(editingTxId){
+    const t = transactions.find(x=>x.id===editingTxId);
+    Object.assign(t, {type:txType, amount, category:selectedCat, date, note});
+  } else {
+    transactions.push({ id:uid(), type:txType, amount, category:selectedCat, date, note, time: new Date().toISOString() });
+  }
+  saveTransactions();
+  closeTxModal();
+  toast(editingTxId ? "ແກ້ໄຂລາຍການແລ້ວ 👍" : "ບັນທຶກລາຍການແລ້ວ! 🎉");
+  if(!editingTxId){
+    const rect = document.getElementById("fabAdd").getBoundingClientRect();
+    burstConfetti(rect.left+rect.width/2, rect.top+rect.height/2);
+  }
+  const balEl = document.getElementById("pbBalance");
+  balEl.classList.remove("bump"); void balEl.offsetWidth; balEl.classList.add("bump");
+  refreshCurrentView();
+});
+document.getElementById("txDeleteBtn").addEventListener("click", ()=>{
+  if(!editingTxId) return;
+  if(!confirm("ລຶບລາຍການນີ້ແທ້ບໍ?")) return;
+  transactions = transactions.filter(t=>t.id!==editingTxId);
+  saveTransactions();
+  closeTxModal();
+  toast("ລຶບລາຍການແລ້ວ");
+  refreshCurrentView();
+});
+function refreshCurrentView(){ switchView(currentView); }
+
+// ============================================================
+//  SETTINGS ACTIONS
+// ============================================================
+document.getElementById("addIncomeCatBtn").addEventListener("click", ()=>{
+  const inp = document.getElementById("newIncomeCat");
+  const name = inp.value.trim();
+  if(!name) return;
+  if(categories.income.some(c=>c.name===name)){ toast("ມີໝວດໝູ່ນີ້ຢູ່ແລ້ວ"); return; }
+  categories.income.push({name, icon:"✨"});
+  saveCategories(); inp.value=""; renderCatManage("income");
+});
+document.getElementById("addExpenseCatBtn").addEventListener("click", ()=>{
+  const inp = document.getElementById("newExpenseCat");
+  const name = inp.value.trim();
+  if(!name) return;
+  if(categories.expense.some(c=>c.name===name)){ toast("ມີໝວດໝູ່ນີ້ຢູ່ແລ້ວ"); return; }
+  categories.expense.push({name, icon:"✨"});
+  saveCategories(); inp.value=""; renderCatManage("expense");
+});
+
+document.getElementById("exportCsvBtn").addEventListener("click", ()=>{
+  if(transactions.length===0){ toast("ບໍ່ມີຂໍ້ມູນໃຫ້ສົ່ງອອກ"); return; }
+  const header = "ວັນທີ,ປະເພດ,ໝວດໝູ່,ຈຳນວນເງິນ,ບັນທຶກ\n";
+  const rows = transactions.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>{
+    const type = t.type==="income"?"ລາຍຮັບ":"ລາຍຈ່າຍ";
+    const note = (t.note||"").replace(/,/g," ").replace(/\n/g," ");
+    return `${t.date},${type},${t.category},${t.amount},${note}`;
+  }).join("\n");
+  downloadFile("ລາຍຮັບລາຍຈ່າຍ.csv", "\uFEFF"+header+rows, "text/csv;charset=utf-8;");
+});
+document.getElementById("exportJsonBtn").addEventListener("click", ()=>{
+  const data = { transactions, categories, exportedAt: new Date().toISOString() };
+  downloadFile("ບັນຊີລ້ານຊ້າງ-backup.json", JSON.stringify(data, null, 2), "application/json");
+});
+function downloadFile(filename, content, mime){
+  const blob = new Blob([content], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+  toast("ສົ່ງອອກຂໍ້ມູນແລ້ວ");
+}
+document.getElementById("importJsonBtn").addEventListener("click", ()=> document.getElementById("importFileInput").click());
+document.getElementById("importFileInput").addEventListener("change", (ev)=>{
+  const file = ev.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e)=>{
+    try{
+      const data = JSON.parse(e.target.result);
+      if(!confirm("ການນຳເຂົ້າຂໍ້ມູນຈະລວມກັບຂໍ້ມູນປັດຈຸບັນ ດຳເນີນການຕໍ່?")) return;
+      if(Array.isArray(data.transactions)){
+        data.transactions.forEach(t=>{ if(!transactions.some(x=>x.id===t.id)) transactions.push(t); });
+        saveTransactions();
+      }
+      if(data.categories){
+        ["income","expense"].forEach(type=>{
+          (data.categories[type]||[]).forEach(c=>{
+            if(!categories[type].some(x=>x.name===c.name)) categories[type].push(c);
+          });
+        });
+        saveCategories();
+      }
+      toast("ນຳເຂົ້າຂໍ້ມູນສຳເລັດ");
+      refreshCurrentView();
+    }catch(err){ toast("ໄຟລ໌ບໍ່ຖືກຕ້ອງ"); }
+  };
+  reader.readAsText(file);
+  ev.target.value = "";
+});
+document.getElementById("clearAllBtn").addEventListener("click", ()=>{
+  if(!confirm("ຕ້ອງການລຶບຂໍ້ມູນລາຍການທັງໝົດແທ້ບໍ? ການກະທຳນີ້ຍ້ອນກັບຄືນບໍ່ໄດ້")) return;
+  transactions = [];
+  saveTransactions();
+  toast("ລຶບຂໍ້ມູນແລ້ວ");
+  refreshCurrentView();
+});
+
+// ============================================================
+//  THEME
+// ============================================================
+function applyTheme(theme){
+  document.documentElement.setAttribute("data-theme", theme);
+  document.getElementById("darkSwitch").classList.toggle("on", theme==="dark");
+  document.getElementById("themeToggleBtn").textContent = theme==="dark" ? "☀️" : "🌙";
+  localStorage.setItem(THEME_KEY, theme);
+}
+document.getElementById("themeToggleBtn").addEventListener("click", ()=>{
+  const cur = document.documentElement.getAttribute("data-theme")==="dark" ? "light":"dark";
+  applyTheme(cur);
+});
+document.getElementById("darkSwitch").addEventListener("click", ()=>{
+  const cur = document.documentElement.getAttribute("data-theme")==="dark" ? "light":"dark";
+  applyTheme(cur);
+});
+
+// ============================================================
+//  PWA install prompt
+// ============================================================
+window.addEventListener("beforeinstallprompt", (e)=>{
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.getElementById("installBanner").classList.add("show");
+});
+document.getElementById("installBtn").addEventListener("click", async ()=>{
+  if(!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  document.getElementById("installBanner").classList.remove("show");
+});
+window.addEventListener("appinstalled", ()=>{
+  document.getElementById("installBanner").classList.remove("show");
+  toast("ຕິດຕັ້ງແອັບສຳເລັດ! 🐘🎉");
+});
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("service-worker.js").catch(()=>{});
+  });
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+function init(){
+  const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+  applyTheme(savedTheme);
+  const today = new Date();
+  document.getElementById("todayLabel").textContent = `ມື້ນີ້ ${today.getDate()} ${LAO_MONTHS[today.getMonth()]} ${today.getFullYear()}`;
+  renderHome();
+}
+init();
+</script>
+</body>
+</html>
