@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
-<title>ບັນຊີລ້ານຊ້າງ - ລາຍຮັບລາຍຈ່າຍ</title>
+<title>B&A - ລາຍຮັບລາຍຈ່າຍ</title>
 <meta name="description" content="ແອັບບັນທຶກລາຍຮັບ-ລາຍຈ່າຍ ພ້ອມສະຫຼຸບລາຍອາທິດ ລາຍເດືອນ ລາຍປີ" />
 <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#4C1D95" />
 <link rel="apple-touch-icon" href="icon-192.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="ບັນຊີລ້ານຊ້າງ" />
+<meta name="apple-mobile-web-app-title" content="B&A" />
 <link rel="icon" href="icon-192.png" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -71,7 +71,7 @@
   .mono{font-family:var(--font-mono); font-variant-numeric:tabular-nums;}
   #app{max-width:520px; margin:0 auto; min-height:100vh; position:relative; padding-bottom:88px;}
 
-  /* ---------- Lao textile diamond strip (signature motif) ---------- */
+  /* ---------- Lao textile diamond strip ---------- */
   .textile-strip{
     height:11px;
     background-image:
@@ -85,62 +85,130 @@
     background-color: var(--purple-900);
   }
 
-  /* ---------- App bar ---------- */
+  /* ---------- App bar & Collapse animation ---------- */
   .appbar{
     position:sticky; top:0; z-index:20;
     background:linear-gradient(180deg, var(--purple-800), var(--purple-900));
     color:#F3ECFF;
-    padding:14px 18px 0;
+    padding:14px 18px 8px;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
   }
   .appbar-row{display:flex; align-items:center; justify-content:space-between;}
-  .appbar h1{font-size:17px; margin:0; font-weight:700; letter-spacing:.2px; display:flex; align-items:center; gap:8px;}
-  .mascot{display:inline-block; animation:sway 2.6s ease-in-out infinite;}
-  @keyframes sway{ 0%,100%{ transform:rotate(-6deg);} 50%{ transform:rotate(6deg);} }
+  .appbar h1{font-size:18px; margin:0; font-weight:700; letter-spacing:.2px; display:flex; align-items:center; gap:10px;}
+  
+  /* B&A Custom Logo */
+  .brand-logo{
+    height: 34px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .brand-logo:hover, .brand-logo:active{ transform: scale(1.12) rotate(-3deg); }
+
   .appbar .date-today{font-size:11.5px; color:var(--gold-300); margin-top:2px;}
+  .header-actions{display:flex; align-items:center; gap:8px;}
+  
   .icon-btn{
     width:36px; height:36px; border-radius:50%; border:1px solid rgba(243,236,255,.25);
     background:rgba(255,255,255,.08); color:#F3ECFF; display:flex; align-items:center; justify-content:center;
-    cursor:pointer; font-size:16px;
+    cursor:pointer; font-size:15px; transition: transform 0.2s, background 0.2s;
   }
-  .icon-btn:active{background:rgba(255,255,255,.18); transform:scale(.94);}
+  .icon-btn:active{background:rgba(255,255,255,.22); transform:scale(.92);}
+  .toggle-collapse-btn .arrow-ic{ transition: transform 0.3s ease; display:inline-block; }
+  
+  .compact-balance-inline {
+    display: none;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold-300);
+    background: rgba(255, 255, 255, 0.12);
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(245, 180, 0, 0.3);
+    margin-left: 6px;
+    animation: fadeIn 0.3s ease;
+  }
+
   .streak-badge{
     display:inline-flex; align-items:center; gap:4px; background:rgba(245,180,0,.16); border:1px solid rgba(245,180,0,.4);
     color:var(--gold-300); font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; margin-top:6px;
   }
 
+  /* Collapsible Container */
+  .collapsible-header-content {
+    max-height: 300px;
+    opacity: 1;
+    overflow: hidden;
+    transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, margin 0.35s ease;
+  }
+
+  /* Collapsed Mode State */
+  .appbar.collapsed .collapsible-header-content {
+    max-height: 0;
+    opacity: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+  .appbar.collapsed .compact-balance-inline {
+    display: inline-block;
+  }
+  .appbar.collapsed .toggle-collapse-btn .arrow-ic {
+    transform: rotate(180deg);
+  }
+
   /* ---------- Balance card ---------- */
   .balance-card{
-    margin:14px 16px 0;
+    margin:12px 0 0;
     background:linear-gradient(155deg, var(--purple-700), var(--purple-950) 85%);
     color:#F3ECFF; border-radius:var(--radius-lg);
-    padding:18px 20px 16px;
+    padding:16px 18px 14px;
     position:relative; overflow:hidden;
     box-shadow: var(--shadow-card);
     border:1px solid rgba(245,180,0,.35);
   }
   .balance-card::after{
-    content:"🐘"; position:absolute; right:6px; bottom:-14px; font-size:76px; opacity:.14; transform:scaleX(-1);
+    content:"B&A"; position:absolute; right:-5px; bottom:-12px; font-size:65px; font-weight:900; opacity:.08; font-style:italic;
   }
   .balance-label{font-size:11.5px; color:var(--gold-300); letter-spacing:.3px; font-weight:600;}
-  .balance-amount{font-family:var(--font-mono); font-size:29px; font-weight:700; margin:2px 0 12px; font-variant-numeric:tabular-nums; position:relative; transition:transform .15s;}
+  .balance-amount{font-family:var(--font-mono); font-size:28px; font-weight:700; margin:2px 0 10px; font-variant-numeric:tabular-nums; position:relative; transition:transform .15s;}
   .balance-amount.bump{animation:bump .35s ease;}
   @keyframes bump{ 0%{transform:scale(1);} 40%{transform:scale(1.06);} 100%{transform:scale(1);} }
   .balance-stats{display:flex; gap:10px; position:relative;}
   .bs-stat{flex:1; background:rgba(255,255,255,.07); border-radius:var(--radius-sm); padding:8px 10px; border:1px solid rgba(255,255,255,.1);}
   .bs-stat .lbl{font-size:10.5px; color:#D6C3FA; display:flex; align-items:center; gap:4px;}
-  .bs-stat .val{font-family:var(--font-mono); font-size:15px; font-weight:700; margin-top:2px;}
+  .bs-stat .val{font-family:var(--font-mono); font-size:14.5px; font-weight:700; margin-top:2px;}
   .bs-stat.in .val{color:#7CF0C2;}
   .bs-stat.out .val{color:#FFAECB;}
 
-  .chips-row{display:flex; gap:8px; padding:12px 16px 4px; overflow-x:auto; scrollbar-width:none;}
+  .chips-row{
+    display:flex; gap:3px; margin:10px 0 2px; padding:3px;
+    overflow-x:auto; scrollbar-width:none;
+    background:linear-gradient(180deg, rgba(76,29,149,.08), rgba(76,29,149,.03));
+    border:1px solid rgba(76,29,149,.10);
+    border-radius:999px;
+    box-shadow:inset 0 1px 3px rgba(76,29,149,.10), inset 0 -1px 0 rgba(255,255,255,.6);
+  }
   .chips-row::-webkit-scrollbar{display:none;}
   .chip{
-    flex:0 0 auto; padding:7px 14px; border-radius:999px; border:1px solid var(--paper-line);
-    background:var(--card); font-size:13px; color:var(--ink-soft); cursor:pointer; font-weight:600;
-    transition:transform .12s;
+    flex:0 0 auto; padding:5px 11px; border-radius:999px; border:1px solid transparent;
+    background:transparent; font-size:11.5px; line-height:1.3; color:var(--ink-soft); cursor:pointer; font-weight:700;
+    transition:transform .15s cubic-bezier(.34,1.56,.64,1), background .2s, box-shadow .2s, color .2s;
   }
-  .chip:active{transform:scale(.94);}
-  .chip.active{background:var(--purple-800); color:#fff; border-color:var(--purple-800);}
+  .chip:active{transform:scale(.92);}
+  .chip.active{
+    background:linear-gradient(160deg, var(--purple-500) 0%, var(--purple-800) 55%, var(--purple-900) 100%);
+    color:#fff; border-color:rgba(0,0,0,.08);
+    box-shadow:
+      0 3px 6px -2px rgba(42,20,84,.55),
+      0 1px 1px rgba(42,20,84,.3),
+      inset 0 1px 0 rgba(255,255,255,.35),
+      inset 0 -2px 3px rgba(42,20,84,.4);
+    text-shadow:0 1px 1px rgba(42,20,84,.35);
+    transform:translateY(-1px) scale(1.03);
+  }
+  .chip.active:active{transform:translateY(0) scale(.96);}
 
   /* ---------- generic section ---------- */
   .section{padding:10px 16px;}
@@ -284,31 +352,43 @@
 <div id="app">
 
   <!-- ===== App bar ===== -->
-  <div class="appbar">
+  <div class="appbar" id="appbar">
     <div class="appbar-row">
       <div>
-        <h1><span class="mascot">🐘</span> ບັນຊີລ້ານຊ້າງ</h1>
+        <h1>
+          <img src="ab.png" alt="B&A Logo" class="brand-logo" />
+          <span>B&A</span>
+          <span class="compact-balance-inline mono" id="compactBalance">₭0</span>
+        </h1>
         <div class="date-today" id="todayLabel"></div>
         <div class="streak-badge" id="streakBadge" style="display:none;">🔥 <span id="streakCount">0</span> ວັນຕິດຕໍ່ກັນ</div>
       </div>
-      <button class="icon-btn" id="themeToggleBtn" title="ປ່ຽນທີມ">🌙</button>
-    </div>
-
-    <div class="balance-card">
-      <div class="balance-label" id="pbPeriodLabel">ຍອດເຫຼືອ</div>
-      <div class="balance-amount mono" id="pbBalance">₭0</div>
-      <div class="balance-stats">
-        <div class="bs-stat in"><div class="lbl">▲ ລາຍຮັບ</div><div class="val mono" id="pbIncome">₭0</div></div>
-        <div class="bs-stat out"><div class="lbl">▼ ລາຍຈ່າຍ</div><div class="val mono" id="pbExpense">₭0</div></div>
+      <div class="header-actions">
+        <button class="icon-btn toggle-collapse-btn" id="collapseToggleBtn" title="ຍໍ້/ຂະຫຍາຍ">
+          <span class="arrow-ic">▼</span>
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" title="ປ່ຽນທີມ">🌙</button>
       </div>
     </div>
 
-    <div class="chips-row" id="homeChips">
-      <div class="chip active" data-range="day">ມື້ນີ້</div>
-      <div class="chip" data-range="week">ອາທິດນີ້</div>
-      <div class="chip" data-range="month">ເດືອນນີ້</div>
-      <div class="chip" data-range="year">ປີນີ້</div>
-      <div class="chip" data-range="all">ທັງໝົດ</div>
+    <!-- Collapsible Area -->
+    <div class="collapsible-header-content">
+      <div class="balance-card">
+        <div class="balance-label" id="pbPeriodLabel">ຍອດເຫຼືອ</div>
+        <div class="balance-amount mono" id="pbBalance">₭0</div>
+        <div class="balance-stats">
+          <div class="bs-stat in"><div class="lbl">▲ ລາຍຮັບ</div><div class="val mono" id="pbIncome">₭0</div></div>
+          <div class="bs-stat out"><div class="lbl">▼ ລາຍຈ່າຍ</div><div class="val mono" id="pbExpense">₭0</div></div>
+        </div>
+      </div>
+
+      <div class="chips-row" id="homeChips">
+        <div class="chip active" data-range="day">ມື້ນີ້</div>
+        <div class="chip" data-range="week">ອາທິດນີ້</div>
+        <div class="chip" data-range="month">ເດືອນນີ້</div>
+        <div class="chip" data-range="year">ປີນີ້</div>
+        <div class="chip" data-range="all">ທັງໝົດ</div>
+      </div>
     </div>
   </div>
   <div class="textile-strip"></div>
@@ -419,7 +499,7 @@
 
       <div class="section-title">ກ່ຽວກັບ</div>
       <div class="card" style="padding:14px; font-size:12.5px; color:var(--ink-soft); line-height:1.7;">
-        🐘 ບັນຊີລ້ານຊ້າງ v1.0 — ບັນທຶກ ແລະ ສະຫຼຸບລາຍຮັບລາຍຈ່າຍ ລາຍວັນ/ອາທິດ/ເດືອນ/ປີ ເຮັດວຽກແບບ PWA ຕິດຕັ້ງໃສ່ໂທລະສັບ ແລະ ໃຊ້ແບບອອບໄລນ໌ໄດ້ ຂໍ້ມູນທັງໝົດເກັບໄວ້ໃນເຄື່ອງຂອງທ່ານເທົ່ານັ້ນ.
+        ✨ B&A v1.0 — ບັນທຶກ ແລະ ສະຫຼຸບລາຍຮັບລາຍຈ່າຍ ລາຍວັນ/ອາທິດ/ເດືອນ/ປີ ເຮັດວຽກແບບ PWA ຕິດຕັ້ງໃສ່ໂທລະສັບ ແລະ ໃຊ້ແບບອອບໄລນ໌ໄດ້ ຂໍ້ມູນທັງໝົດເກັບໄວ້ໃນເຄື່ອງຂອງທ່ານເທົ່ານັ້ນ.
       </div>
     </div>
   </div>
@@ -472,7 +552,7 @@
 
 <script>
 /* ============================================================
-   ບັນຊີລ້ານຊ້າງ — Lao Expense/Income Tracker PWA
+   B&A — Lao Expense/Income Tracker PWA
    Vanilla JS, localStorage persistence
    ============================================================ */
 
@@ -572,6 +652,13 @@ function toast(msg){
   clearTimeout(t._timer);
   t._timer = setTimeout(()=>t.classList.remove("show"), 1800);
 }
+
+// ---------- Header Collapse Toggle ----------
+const appbar = document.getElementById("appbar");
+const collapseToggleBtn = document.getElementById("collapseToggleBtn");
+collapseToggleBtn.addEventListener("click", ()=>{
+  appbar.classList.toggle("collapsed");
+});
 
 // ---------- Playful confetti burst ----------
 const confettiCanvas = document.getElementById("confettiCanvas");
@@ -683,9 +770,15 @@ function renderHome(){
   const [s,e] = rangeFor(homeRange, new Date());
   const list = transactions.filter(t=>txInRange(t,s,e));
   const {income, expense, net} = sumFor(list);
-  document.getElementById("pbBalance").textContent = fmtMoney(net);
+  
+  // Update Balances
+  const formattedNet = fmtMoney(net);
+  document.getElementById("pbBalance").textContent = formattedNet;
+  document.getElementById("compactBalance").textContent = formattedNet;
+  
   document.getElementById("pbIncome").textContent = fmtMoney(income);
   document.getElementById("pbExpense").textContent = fmtMoney(expense);
+  
   const labelMap = {day:"ຍອດເຫຼືອມື້ນີ້", week:"ຍອດເຫຼືອອາທິດນີ້", month:"ຍອດເຫຼືອເດືອນນີ້", year:"ຍອດເຫຼືອປີນີ້", all:"ຍອດເຫຼືອທັງໝົດ"};
   document.getElementById("pbPeriodLabel").textContent = labelMap[homeRange];
 
@@ -695,7 +788,7 @@ function renderHome(){
   const container = document.getElementById("recentList");
   container.innerHTML = "";
   if(recent.length===0){
-    container.innerHTML = `<div class="empty-state"><span class="emoji">🐘</span>ຍັງບໍ່ທັນມີລາຍການ<br>ກົດປຸ່ມ + ເພື່ອເພີ່ມລາຍການທຳອິດຂອງທ່ານ</div>`;
+    container.innerHTML = `<div class="empty-state"><span class="emoji">✨</span>ຍັງບໍ່ທັນມີລາຍການ<br>ກົດປຸ່ມ + ເພື່ອເພີ່ມລາຍການທຳອິດຂອງທ່ານ</div>`;
   } else {
     recent.forEach(t=> container.appendChild(txRowEl(t)));
   }
@@ -1101,11 +1194,11 @@ document.getElementById("exportCsvBtn").addEventListener("click", ()=>{
     const note = (t.note||"").replace(/,/g," ").replace(/\n/g," ");
     return `${t.date},${type},${t.category},${t.amount},${note}`;
   }).join("\n");
-  downloadFile("ລາຍຮັບລາຍຈ່າຍ.csv", "\uFEFF"+header+rows, "text/csv;charset=utf-8;");
+  downloadFile("BA_Transactions.csv", "\uFEFF"+header+rows, "text/csv;charset=utf-8;");
 });
 document.getElementById("exportJsonBtn").addEventListener("click", ()=>{
   const data = { transactions, categories, exportedAt: new Date().toISOString() };
-  downloadFile("ບັນຊີລ້ານຊ້າງ-backup.json", JSON.stringify(data, null, 2), "application/json");
+  downloadFile("BA-backup.json", JSON.stringify(data, null, 2), "application/json");
 });
 function downloadFile(filename, content, mime){
   const blob = new Blob([content], {type:mime});
@@ -1185,7 +1278,7 @@ document.getElementById("installBtn").addEventListener("click", async ()=>{
 });
 window.addEventListener("appinstalled", ()=>{
   document.getElementById("installBanner").classList.remove("show");
-  toast("ຕິດຕັ້ງແອັບສຳເລັດ! 🐘🎉");
+  toast("ຕິດຕັ້ງແອັບສຳເລັດ! ✨🎉");
 });
 
 if("serviceWorker" in navigator){
